@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="ja">
   <head>
+<meta name="description" content="Share your secret moments.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AfterDark Posts">
+<meta property="og:description" content="Share your secret moments.">
+<meta property="og:url" content="https://y2751ejdnskeuxb-cloud.github.io/afterdark-posts/">
+<meta property="og:image" content="https://y2751ejdnskeuxb-cloud.github.io/afterdark-posts/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AfterDark Posts">
+<meta name="twitter:description" content="Share your secret moments.">
+<meta name="twitter:image" content="https://y2751ejdnskeuxb-cloud.github.io/afterdark-posts/ogp.png">
+
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>AfterDark Posts</title>
-    <meta name="description" content="Share your secret moments." />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="AfterDark Posts" />
-    <meta property="og:title" content="AfterDark Posts" />
-    <meta property="og:description" content="Share your secret moments." />
-    <meta property="og:url" content="https://y2751ejdnskeuxb-cloud.github.io/afterdark-posts/" />
-    <meta property="og:image" content="https://y2751ejdnskeuxb-cloud.github.io/afterdark-posts/ogp.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AfterDark Posts" />
-    <meta name="twitter:description" content="Share your secret moments." />
-    <meta name="twitter:image" content="https://y2751ejdnskeuxb-cloud.github.io/afterdark-posts/ogp.png" />
     <style>
       button { min-height: 2.75rem; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -200,10 +200,12 @@
       .age-fine { color: #8d81a3; font-size: 12.5px; margin-top: 8px; line-height: 1.6; }
 
       /* ---------- loading (about 3 seconds after tapping Yes) ---------- */
+      /* No language toggle on this screen, so no top space is reserved
+         for it: symmetric padding keeps the content truly centered. */
       .loading {
         min-height: 100dvh;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 22px; padding: 64px 20px 34px; text-align: center;
+        gap: 22px; padding: calc(34px + env(safe-area-inset-top, 0px)) 20px 34px; text-align: center;
       }
       .loading-brand { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: .01em; }
       .loading-brand span { color: var(--pink2); }
@@ -217,7 +219,9 @@
       .loading-text { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: .06em; }
 
       /* ---------- scare screen ---------- */
-      .scare { position: relative; min-height: 100dvh; padding: 64px 18px 30px; }
+      /* No language toggle here either, so the REC row sits at the top
+         with only a natural margin instead of the old toggle clearance. */
+      .scare { position: relative; min-height: 100dvh; padding: calc(16px + env(safe-area-inset-top, 0px)) 18px 30px; }
       .rec-row { display: flex; align-items: center; gap: 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .12em; color: #ffb3c2; }
       .rec-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--red); animation: blink 1.1s steps(2, start) infinite; }
       @keyframes blink { 50% { opacity: .15; } }
@@ -229,7 +233,7 @@
 
       .progress-wrap { margin-top: 20px; }
       .progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14.5px; font-weight: 800; }
-      .progress-head #progressLabel { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+      .progress-head #progressLabel { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .02em; }
       .progress-head .pct { flex: none; font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--pink2); font-size: 17px; }
       .progress { height: 14px; border-radius: 999px; background: #262033; overflow: hidden; margin-top: 8px; border: 1px solid var(--line); }
       .progress-bar {
@@ -257,6 +261,52 @@
       .info-row .k { color: var(--sub); flex: none; min-width: 104px; }
       .info-row .v { font-weight: 800; word-break: break-word; overflow-wrap: anywhere; flex: 1 1 auto; min-width: 0; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; }
       .scare-note { color: #8d81a3; font-size: 12px; text-align: center; margin-top: 16px; }
+
+      /* ---------- system-warning banners (iPhone-notification style) ----------
+         Banners pile up as a card stack shortly after the last info
+         row: the newest sits in front, older ones shift down a little
+         so their edges peek out below. When the question appears the
+         whole stack slides up and away together. Display only. */
+      .sys-stack {
+        position: fixed;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(448px, calc(100vw - 24px));
+        z-index: 80;
+        pointer-events: none;
+      }
+      .sys-banner {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        display: flex; align-items: flex-start; gap: 12px;
+        background: rgba(30, 27, 40, .88);
+        -webkit-backdrop-filter: blur(18px) saturate(1.5);
+        backdrop-filter: blur(18px) saturate(1.5);
+        border: 1px solid rgba(255,255,255,.16);
+        border-radius: 22px;
+        padding: 13px 15px;
+        box-shadow: 0 18px 44px rgba(0,0,0,.55);
+        color: #fff;
+        transform-origin: 50% 0;
+        transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .4s ease, filter .5s ease;
+        will-change: transform, opacity;
+      }
+      .sys-stack.leaving .sys-banner {
+        transform: translateY(calc(-100% - 40px)) !important;
+        opacity: 0 !important;
+      }
+      .sys-banner-icon {
+        flex: none; width: 38px; height: 38px; border-radius: 10px;
+        background: rgba(255, 176, 32, .18);
+        display: grid; place-items: center;
+        font-size: 21px; line-height: 1;
+      }
+      .sys-banner-text { flex: 1 1 auto; min-width: 0; }
+      .sys-banner-head { display: flex; align-items: baseline; gap: 10px; }
+      .sys-banner-title { font-size: 14.5px; font-weight: 900; letter-spacing: .07em; }
+      .sys-banner-time { margin-left: auto; flex: none; font-size: 12px; color: #a99fc0; }
+      .sys-banner-body { font-size: 14px; color: #e9e3f4; line-height: 1.45; margin-top: 2px; }
 
       .flash {
         position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 90;
@@ -328,6 +378,7 @@
         .spinner { animation-duration: 2.4s; }
         .question-card { animation: none; }
         .info-row { transition: none; }
+        .sys-banner { transition: none; }
       }
     </style>
   </head>
@@ -429,14 +480,14 @@
       </section>
 
       <!-- ============ LOADING ============ -->
-      <section class="loading" id="loadingScreen" hidden aria-label="loading" aria-live="polite">
+      <section class="loading" id="loadingScreen" hidden lang="en" aria-label="loading" aria-live="polite">
         <div class="loading-brand">AfterDark <span>Posts</span></div>
         <div class="spinner" aria-hidden="true"></div>
-        <p class="loading-text" data-i18n="loading">読み込み中…</p>
+        <p class="loading-text">Loading...</p>
       </section>
 
       <!-- ============ SCARE ============ -->
-      <section class="scare" id="scareScreen" hidden aria-label="capture">
+      <section class="scare" id="scareScreen" hidden lang="en" aria-label="capture">
         <div class="rec-row">
           <span class="rec-dot" aria-hidden="true"></span>
           <span>REC</span>
@@ -458,27 +509,32 @@
         <div class="info-panel">
           <div class="info-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
-            <span data-i18n="infoTitle">取得した端末情報</span>
+            <span>Device information collected</span>
           </div>
           <div id="infoRows"></div>
         </div>
-        <p class="scare-note" data-i18n="scareNote">このまま画面を閉じないでください…</p>
+        <p class="scare-note">Please do not close this screen…</p>
 
-        <!-- 5 seconds after all info rows are shown -->
-        <div class="question" id="questionOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="questionText">
+        <!-- warning banners: the first slides in 0.6s after the last
+             info row, the second 4s later, then one every second,
+             piling up as a stack until the question appears -->
+        <div class="sys-stack" id="sysStack" aria-hidden="true"></div>
+
+        <!-- 10 seconds after all info rows are shown -->
+        <div class="question" id="questionOverlay" hidden lang="ja" role="dialog" aria-modal="true" aria-labelledby="questionText">
           <div class="question-card">
             <div class="circle18" aria-hidden="true">18+</div>
-            <h2 id="questionText" data-i18n="reallyQ">あなたは本当に18歳以上ですか？</h2>
+            <h2 id="questionText">あなたは本当に18歳以上ですか？</h2>
             <div class="question-btns">
-              <button type="button" class="btn-yes" id="qYes" data-i18n="yes">はい</button>
-              <button type="button" class="btn-no" id="qNo" data-i18n="no">いいえ</button>
+              <button type="button" class="btn-yes" id="qYes">はい</button>
+              <button type="button" class="btn-no" id="qNo">いいえ</button>
             </div>
           </div>
         </div>
       </section>
 
       <!-- ============ WARNING POSTER (always Japanese) ============ -->
-      <section class="warning" id="warningScreen" hidden aria-label="注意喚起">
+      <section class="warning" id="warningScreen" hidden lang="ja" aria-label="注意喚起">
         <div class="warn-band">
           <div class="reassure">
             <h2>
@@ -538,6 +594,8 @@
       (function () {
         "use strict";
 
+        /* Gate strings for both languages; scare-screen strings live
+           only under "en" because that screen is always English. */
         var STR = {
           ja: {
             when1: "12分前", when2: "38分前", when3: "1時間前",
@@ -548,20 +606,7 @@
             ageQ: "あなたは18歳以上ですか？",
             ageNote: "このサイトには成人向けのコンテンツが含まれています。18歳未満の方はご利用いただけません。",
             ageFine: "「はい」を押すことで、あなたが18歳以上であること、および利用規約に同意したものとみなされます。",
-            yes: "はい", no: "いいえ",
-            loading: "読み込み中…",
-            scareTitle: "撮影が<span class=\"hot\">完了</span>しました",
-            statusPhoto: "<b>フロントカメラ</b>で写真を撮影しました",
-            statusShot: "<b>スクリーンショット</b>も撮影しました",
-            statusInfo: "端末情報を取得しています…",
-            statusDone: "取得が完了しました",
-            progressLine: "LINEに送信中…",
-            progressFriends: "直近の友だちに送信中…",
-            infoTitle: "取得した端末情報",
-            scareNote: "このまま画面を閉じないでください…",
-            reallyQ: "あなたは本当に18歳以上ですか？",
-            kOS: "OS", kBrowser: "ブラウザ",
-            kLang: "言語", kTz: "タイムゾーン", kModel: "端末モデル", kConn: "接続の種類"
+            yes: "はい", no: "いいえ"
           },
           en: {
             when1: "12m ago", when2: "38m ago", when3: "1h ago",
@@ -573,19 +618,13 @@
             ageNote: "This site contains adult content. You must be 18 or older to enter.",
             ageFine: "By tapping “Yes”, you confirm that you are 18 or older and agree to the Terms of Use.",
             yes: "Yes", no: "No",
-            loading: "Loading…",
             scareTitle: "Photo <span class=\"hot\">captured</span>",
             statusPhoto: "A photo was taken with the <b>front camera</b>",
             statusShot: "A <b>screenshot</b> was also captured",
             statusInfo: "Collecting device information…",
             statusDone: "Collection complete",
-            progressLine: "Sending to LINE…",
-            progressFriends: "Sending to your recent friends…",
-            infoTitle: "Device information collected",
-            scareNote: "Please do not close this screen…",
-            reallyQ: "Are you really 18 or older?",
             kOS: "OS", kBrowser: "Browser",
-            kLang: "Language", kTz: "Time zone", kModel: "Device model", kConn: "Connection"
+            kLang: "Language", kTz: "Timezone", kModel: "Device model", kConn: "Connection"
           }
         };
 
@@ -612,7 +651,10 @@
           if (rafId) cancelAnimationFrame(rafId); rafId = null;
         }
 
-        /* ---------- i18n ---------- */
+        /* ---------- i18n ----------
+           Only the age gate follows the language toggle. The loading
+           and scare screens are always English; the final question and
+           the warning poster are always Japanese. */
         function applyLang(next) {
           lang = next;
           document.documentElement.lang = next;
@@ -623,13 +665,6 @@
             var key = el.getAttribute("data-i18n");
             if (dict[key] != null) el.textContent = dict[key];
           });
-          $("scareTitle").innerHTML = dict.scareTitle;
-          updateProgressLabel();
-          /* Re-collect so language-dependent values (in-app browser
-             wording) follow the toggle; revealed count is preserved. */
-          if (infoData.length) infoData = collectInfo();
-          renderInfoRows();
-          if (!scare.hidden && $("questionOverlay").hidden) updateStatusForElapsed();
         }
         $("langJa").addEventListener("click", function () { applyLang("ja"); });
         $("langEn").addEventListener("click", function () { applyLang("en"); });
@@ -708,7 +743,7 @@
           var ua = navigator.userAgent || "";
           var inApp = detectInAppBrowser(ua);
           if (inApp) {
-            return lang === "ja" ? inApp + "アプリ内ブラウザ" : inApp + " in-app browser";
+            return inApp + " in-app browser";
           }
           if (/EdgiOS\//.test(ua)) return "Edge" + versionSuffix(ua, /EdgiOS\/(\d+)(?:\.(\d+))?/, "nonzero");
           if (/EdgA\//.test(ua)) return "Edge" + versionSuffix(ua, /EdgA\/(\d+)(?:\.(\d+))?/);
@@ -841,13 +876,13 @@
             div.className = "info-row" + (i < revealed ? " show" : "");
             div.innerHTML = '<span class="check" aria-hidden="true">' + checkSvg + "</span>" +
               '<span class="k"></span><span class="v"></span>';
-            div.querySelector(".k").textContent = STR[lang][row.key];
+            div.querySelector(".k").textContent = STR.en[row.key];
             div.querySelector(".v").textContent = row.value;
             box.appendChild(div);
           });
         }
 
-        /* ---------- shutter sound (synthesized, no audio file) ---------- */
+        /* ---------- recording beep (synthesized, no audio file) ---------- */
         function ensureAudio() {
           try {
             var AC = window.AudioContext || window.webkitAudioContext;
@@ -856,27 +891,42 @@
             if (audioCtx.state === "suspended") audioCtx.resume();
           } catch (e) { /* sound is decoration only */ }
         }
-        function shutterSound() {
+        /* Recording-start style "pi-kon" beep, synthesized with
+           WebAudio only (no audio file): a short high "pi" (~1400Hz,
+           ~70ms), a brief gap, then a slightly lower, longer "kon"
+           (~950Hz, ~110ms) — about 0.2s in total. Each tone is a sine
+           with a touch of harmonic, under a smooth attack/release
+           envelope so there is no click noise, at a modest volume.
+           Played once, together with the first flash. */
+        function recordingBeepSound() {
           try {
             ensureAudio();
             if (!audioCtx) return;
-            var t = audioCtx.currentTime;
-            [0, 0.09].forEach(function (offset, i) {
-              var dur = i === 0 ? 0.045 : 0.07;
-              var buffer = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * dur), audioCtx.sampleRate);
-              var data = buffer.getChannelData(0);
-              for (var j = 0; j < data.length; j++) {
-                data[j] = (Math.random() * 2 - 1) * (1 - j / data.length);
-              }
-              var src = audioCtx.createBufferSource(); src.buffer = buffer;
-              var filter = audioCtx.createBiquadFilter();
-              filter.type = "highpass"; filter.frequency.value = 1800;
-              var gain = audioCtx.createGain();
-              gain.gain.setValueAtTime(i === 0 ? 0.5 : 0.65, t + offset);
-              gain.gain.exponentialRampToValueAtTime(0.001, t + offset + dur);
-              src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-              src.start(t + offset);
-            });
+            var ctx = audioCtx;
+            var t = ctx.currentTime + 0.003;
+
+            function tone(start, freq, dur, peak) {
+              var gain = ctx.createGain();
+              gain.gain.setValueAtTime(0, start);
+              gain.gain.linearRampToValueAtTime(peak, start + 0.008);
+              gain.gain.setValueAtTime(peak, start + Math.max(0.012, dur - 0.03));
+              gain.gain.linearRampToValueAtTime(0, start + dur);
+              gain.connect(ctx.destination);
+              [[1, 1], [2, 0.18], [3, 0.05]].forEach(function (part) {
+                var osc = ctx.createOscillator();
+                osc.type = "sine";
+                osc.frequency.value = freq * part[0];
+                var oscGain = ctx.createGain();
+                oscGain.gain.value = part[1];
+                osc.connect(oscGain);
+                oscGain.connect(gain);
+                osc.start(start);
+                osc.stop(start + dur + 0.02);
+              });
+            }
+
+            tone(t, 1400, 0.07, 0.18);
+            tone(t + 0.09, 950, 0.11, 0.16);
           } catch (e) { /* sound is decoration only */ }
         }
         function flash() {
@@ -892,7 +942,7 @@
         /* ---------- scare sequence ---------- */
         function updateStatusForElapsed() {
           var elapsed = performance.now() - scareStart;
-          var dict = STR[lang];
+          var dict = STR.en;
           var html = dict.statusPhoto;
           if (elapsed >= 2600) html = dict.statusShot;
           if (elapsed >= 4200) html = dict.statusInfo;
@@ -900,10 +950,15 @@
           $("statusLine").innerHTML = html;
         }
 
+        /* Fake device-sync status, always in English regardless of the
+           display language, switched by progress percentage.
+           Display only: nothing is connected, synced, or sent. */
         function updateProgressLabel() {
-          $("progressLabel").textContent = progressPctValue >= 50
-            ? STR[lang].progressFriends
-            : STR[lang].progressLine;
+          var label = "Connecting to server...";
+          if (progressPctValue >= 90) label = "Sync complete.";
+          else if (progressPctValue >= 60) label = "Syncing photos...";
+          else if (progressPctValue >= 25) label = "Syncing contacts...";
+          $("progressLabel").textContent = label;
         }
 
         function progressLoop() {
@@ -919,15 +974,88 @@
           if (elapsed < scareDuration) rafId = requestAnimationFrame(progressLoop);
         }
 
+        /* Warning notifications, in arrival order. Display only:
+           nothing is detected, sent, or stored. */
+        var NOTIFICATIONS = [
+          ["SYSTEM WARNING", "Your device information has been detected."],
+          ["SECURITY ALERT", "Unusual activity detected."],
+          ["SYSTEM WARNING", "Device verification required."],
+          ["SECURITY ALERT", "Session recording in progress."],
+          ["SYSTEM WARNING", "Unauthorized access attempt detected."],
+          ["SECURITY ALERT", "Immediate verification required."],
+          ["SYSTEM WARNING", "Final verification pending."]
+        ];
+        var bannerEls = []; /* newest first */
+
+        /* Lay the stack out: the newest banner in front at the top,
+           each older one shifted down and scaled slightly so its
+           bottom edge peeks out below the ones in front of it. */
+        function layoutBanners() {
+          bannerEls.forEach(function (el, depth) {
+            el.style.transform = "translateY(" + depth * 11 + "px) scale(" + (1 - depth * 0.025) + ")";
+            el.style.opacity = String(1 - depth * 0.06);
+            el.style.filter = "brightness(" + (1 - depth * 0.07) + ")";
+            el.style.zIndex = String(100 - depth);
+          });
+        }
+
+        function addBanner(index) {
+          var stack = $("sysStack");
+          var el = document.createElement("div");
+          el.className = "sys-banner";
+          el.innerHTML =
+            '<span class="sys-banner-icon" aria-hidden="true">⚠️</span>' +
+            '<div class="sys-banner-text"><div class="sys-banner-head">' +
+            '<span class="sys-banner-title"></span>' +
+            '<span class="sys-banner-time">now</span></div>' +
+            '<p class="sys-banner-body"></p></div>';
+          el.querySelector(".sys-banner-title").textContent = NOTIFICATIONS[index][0];
+          el.querySelector(".sys-banner-body").textContent = NOTIFICATIONS[index][1];
+          /* Start above the screen, then slide down into the stack
+             while the older banners settle one step deeper. */
+          el.style.transform = "translateY(calc(-100% - 40px))";
+          el.style.opacity = "0";
+          stack.appendChild(el);
+          bannerEls.unshift(el);
+          void el.offsetWidth;
+          layoutBanners();
+          window.__adpBannerCount = bannerEls.length;
+          window.__adpBannerTimes.push(performance.now());
+          if (index === 0) window.__adpBannerShownAt = performance.now();
+          vibrate(index === 0 ? 60 : 40);
+        }
+
+        /* Slide the whole stack up and away together (when the
+           question appears), then drop the elements. */
+        function dismissBanners() {
+          if (!bannerEls.length) return;
+          window.__adpBannerHiddenAt = performance.now();
+          $("sysStack").classList.add("leaving");
+          later(hideBanner, 650);
+        }
+
+        /* Clear the stack immediately (no slide-out), so a replay or
+           screen change never leaves notifications lingering. */
+        function hideBanner() {
+          bannerEls = [];
+          var stack = $("sysStack");
+          stack.innerHTML = "";
+          stack.classList.remove("leaving");
+          window.__adpBannerCount = 0;
+        }
+
         function startScare() {
           clearTimers();
           gate.hidden = true; warning.hidden = true; loading.hidden = true; scare.hidden = false;
           $("questionOverlay").hidden = true;
+          hideBanner();
+          $("scareTitle").innerHTML = STR.en.scareTitle;
           window.scrollTo(0, 0);
 
           infoData = collectInfo();
-          var lastRevealAt = 1400 + (infoData.length - 1) * 1150;
-          scareDuration = lastRevealAt + 5000;
+          /* First row at 1.4s, then one row every 0.5s. */
+          var lastRevealAt = 1400 + (infoData.length - 1) * 500;
+          scareDuration = lastRevealAt + 10000;
           revealed = 0;
           renderInfoRows();
           progressPctValue = 0;
@@ -939,13 +1067,17 @@
           scareStart = performance.now();
           window.__adpScareStartedAt = scareStart;
           window.__adpLastInfoAt = null;
+          window.__adpBannerShownAt = null;
+          window.__adpBannerHiddenAt = null;
+          window.__adpBannerTimes = [];
+          window.__adpBannerCount = 0;
           window.__adpQuestionAt = null;
 
-          flash(); shutterSound(); vibrate([90, 50, 90]);
+          flash(); recordingBeepSound(); vibrate([90, 50, 90]);
           updateStatusForElapsed();
           progressLoop();
 
-          later(function () { flash(); shutterSound(); vibrate(70); updateStatusForElapsed(); }, 2600);
+          later(function () { flash(); vibrate(70); updateStatusForElapsed(); }, 2600);
           later(updateStatusForElapsed, 4200);
           later(updateStatusForElapsed, 9000);
 
@@ -955,13 +1087,25 @@
               var rows = $("infoRows").children;
               if (rows[i]) rows[i].classList.add("show");
               if (i === infoData.length - 1) window.__adpLastInfoAt = performance.now();
-            }, 1400 + i * 1150);
+            }, 1400 + i * 500);
           });
 
-          /* 5 seconds after the last info row appears */
+          /* Warning notifications pile up and stay: the first 0.6s
+             after the last info row, the second 4s after that, then
+             one every second — seven in total by last-row + 9.6s.
+             Display only; nothing is detected, sent, or stored. */
+          NOTIFICATIONS.forEach(function (_, i) {
+            var at = i === 0 ? lastRevealAt + 600
+                             : lastRevealAt + 4600 + (i - 1) * 1000;
+            later(function () { addBanner(i); }, at);
+          });
+
+          /* 10 seconds after the last info row appears: the question
+             shows and the whole notification stack slides away. */
           later(function () {
             window.__adpQuestionAt = performance.now();
-            $("statusLine").innerHTML = STR[lang].statusDone;
+            dismissBanners();
+            $("statusLine").innerHTML = STR.en.statusDone;
             $("questionOverlay").hidden = false;
             $("qYes").focus({ preventScroll: true });
           }, scareDuration);
@@ -970,13 +1114,19 @@
         function startLoading() {
           clearTimers();
           gate.hidden = true; warning.hidden = true; scare.hidden = true; loading.hidden = false;
+          langToggle.hidden = true;
           $("questionOverlay").hidden = true;
+          hideBanner();
           window.scrollTo(0, 0);
           window.__adpLoadingStartedAt = performance.now();
           window.__adpScareStartedAt = null;
           window.__adpLastInfoAt = null;
+          window.__adpBannerShownAt = null;
+          window.__adpBannerHiddenAt = null;
+          window.__adpBannerTimes = [];
+          window.__adpBannerCount = 0;
           window.__adpQuestionAt = null;
-          ensureAudio(); /* unlock audio inside the tap; the shutter plays after loading */
+          ensureAudio(); /* unlock audio inside the tap; the beep plays after loading */
           fetchHighEntropyInfo(); /* model / OS version are collected during the loading screen */
           later(startScare, 3000);
         }
@@ -985,6 +1135,7 @@
           clearTimers();
           gate.hidden = true; loading.hidden = true; scare.hidden = true; warning.hidden = false;
           langToggle.hidden = true;
+          hideBanner();
           window.scrollTo(0, 0);
           $("againBtn").focus({ preventScroll: true });
         }
@@ -994,6 +1145,7 @@
           warning.hidden = true; loading.hidden = true; scare.hidden = true; gate.hidden = false;
           langToggle.hidden = false;
           $("questionOverlay").hidden = true;
+          hideBanner();
           revealed = 0; infoData = [];
           progressPctValue = 0;
           updateProgressLabel();
